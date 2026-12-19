@@ -2,7 +2,7 @@
 
 A high-performance Prometheus and OpenTelemetry (OTLP) exporter for UPS (Uninterruptible Power Supply) devices, written in Rust. It queries UPS metrics by connecting directly to the local `upsd` daemon over TCP and exposes them via a Prometheus scraper endpoint and/or pushes them periodically to an OpenTelemetry collector.
 
-📖 **[Documentation](https://ehlerst.github.io/ups-exporter/)** | 📦 **[Releases](https://github.com/ehlerst/ups-exporter/releases)**
+📖 **[Documentation](https://ehlerst.github.io/ups-exporter/)** | 📦 **[Releases](https://github.com/ehlerst/ups-exporter/releases)** | 📝 **[Changelog](CHANGELOG.md)**
 
 ## Dashboard
 
