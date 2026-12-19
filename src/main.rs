@@ -278,15 +278,15 @@ fn push_otlp_metrics(
     }
 
     match ureq::post(otlp_endpoint)
-        .set("Content-Type", "application/json")
+        .header("Content-Type", "application/json")
         .send_json(&payload)
     {
-        Ok(response) => {
+        Ok(mut response) => {
             if debug {
                 println!(
                     "OTLP push successful. Status: {}, Response: {}",
                     response.status(),
-                    response.into_string().unwrap_or_default()
+                    response.body_mut().read_to_string().unwrap_or_default()
                 );
             }
             Ok(())
@@ -542,7 +542,8 @@ mod tests {
         let port = listener.local_addr().unwrap().port();
         let test_addr = format!("127.0.0.1:{}", port);
         
-        std::env::set_var("NUT_ADDR", &test_addr);
+        // SAFETY: Only this test modifies NUT_ADDR; no other tests read it.
+        unsafe { std::env::set_var("NUT_ADDR", &test_addr); }
         
         let server_thread = thread::spawn(move || {
             let (mut stream, _) = listener.accept().unwrap();
@@ -578,6 +579,7 @@ mod tests {
         assert_eq!(metrics.get("ups.load").unwrap(), "8");
         assert_eq!(metrics.get("ups.realpower.nominal").unwrap(), "810");
         
-        std::env::remove_var("NUT_ADDR");
+        // SAFETY: Restores environment after the single-test NUT_ADDR override.
+        unsafe { std::env::remove_var("NUT_ADDR"); }
     }
 }

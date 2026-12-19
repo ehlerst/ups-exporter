@@ -1,12 +1,13 @@
 [package]
 name = "ups-exporter"
-version = "1.0.0"
-edition = "2021"
+version = "1.2.0"
+edition = "2024"
+rust-version = "1.100.1"
 license = "Apache-2.0"
 description = "Lightweight Prometheus exporter for UPS (NUT) metrics in Rust"
 repository = "https://github.com/ehlerst/ups-exporter"
 
 [dependencies]
-ureq = { version = "2.9.7", default-features = false, features = ["json"] }
-serde = { version = "1.0", features = ["derive"] }
-serde_json = "1.0"
+ureq = { version = "3.6.0", default-features = false, features = ["json"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
