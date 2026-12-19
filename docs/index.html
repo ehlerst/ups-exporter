@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ups-exporter — Lightweight Rust Prometheus &amp; OpenTelemetry UPS Exporter</title>
+  <meta name="description" content="ups-exporter is a fast, lightweight Prometheus and OpenTelemetry (OTLP) exporter for NUT (Network UPS Tools) devices, written in Rust with ~1 MB RAM usage and static Linux/ARM binaries." />
+  <meta name="keywords" content="ups-exporter, Prometheus UPS exporter, OpenTelemetry OTLP UPS, NUT upsd exporter, Rust UPS monitor, Raspberry Pi Zero UPS monitoring, Grafana UPS dashboard" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://ehlerst.github.io/ups-exporter/" />
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="https://ehlerst.github.io/ups-exporter/sitemap.xml" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="ups-exporter — Rust Prometheus &amp; OTLP Exporter for NUT UPS" />
+  <meta property="og:description" content="Monitor your UPS battery, load, active power, and electricity cost with ~1 MB RAM. Supports Prometheus /metrics, OTLP HTTP push, and Raspberry Pi ARMv6–AArch64." />
+  <meta property="og:url" content="https://ehlerst.github.io/ups-exporter/" />
+  <meta property="og:image" content="https://github.com/user-attachments/assets/907b7867-9250-4cee-8983-6a4a4c9ba21d" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ups-exporter — Rust Prometheus &amp; OTLP Exporter for NUT UPS" />
+  <meta name="twitter:description" content="Lightweight static Rust exporter for Network UPS Tools (NUT) with Prometheus, OTLP, and Grafana dashboard." />
+  <meta name="twitter:image" content="https://github.com/user-attachments/assets/907b7867-9250-4cee-8983-6a4a4c9ba21d" />
+
+  <link rel="stylesheet" href="styles.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "ups-exporter",
+    "operatingSystem": "Linux",
+    "applicationCategory": "DeveloperApplication",
+    "softwareVersion": "1.2.0",
+    "license": "https://www.apache.org/licenses/LICENSE-2.0",
+    "url": "https://ehlerst.github.io/ups-exporter/",
+    "codeRepository": "https://github.com/ehlerst/ups-exporter",
+    "programmingLanguage": "Rust",
+    "description": "Lightweight Prometheus and OpenTelemetry (OTLP) exporter for Network UPS Tools (NUT) devices written in Rust."
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="#top">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>ups-exporter</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#architecture">Architecture</a>
+        <a href="#install">Install</a>
+        <a href="#nut-setup">NUT Setup</a>
+        <a href="#metrics">Metrics</a>
+        <a href="#config">CLI &amp; Config</a>
+        <a href="#dashboard">Dashboard</a>
+        <a href="https://github.com/ehlerst/ups-exporter" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="container">
+      <section class="hero" style="border-top: none;">
+        <div class="badge-row">
+          <span class="badge">Rust 1.100.1 · Edition 2024</span>
+          <span class="badge secondary">Prometheus + OTLP</span>
+          <span class="badge secondary">Apache-2.0</span>
+        </div>
+        <h1>Monitor Your UPS with ~1 MB of RAM</h1>
+        <p>
+          <strong>ups-exporter</strong> is a high-performance Prometheus and OpenTelemetry (OTLP) exporter for
+          Network UPS Tools (<code>upsd</code>), written in Rust with a native TCP client and zero runtime dependencies.
+        </p>
+        <div class="cta-row">
+          <a class="btn primary" href="#install">Get Started</a>
+          <a class="btn" href="https://github.com/ehlerst/ups-exporter/releases" target="_blank" rel="noopener">Download Binaries</a>
+          <a class="btn" href="https://github.com/ehlerst/ups-exporter" target="_blank" rel="noopener">View on GitHub</a>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value">~1.0 MB</div>
+            <div class="stat-label">Resident memory (RSS) on Raspberry Pi Zero</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">&lt; 0.2%</div>
+            <div class="stat-label">CPU usage on single-core ARMv6</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">~600 KiB</div>
+            <div class="stat-label">Static MUSL binary with zero C library deps</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">8 Targets</div>
+            <div class="stat-label">Prebuilt x86_64, ARMv6, ARMv7 &amp; AArch64</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="architecture">
+        <h2>Why Native TCP in Rust?</h2>
+        <p class="section-lead">
+          Instead of shelling out to <code>upsc</code> or pulling in heavy async runtimes like Tokio,
+          <code>ups-exporter</code> talks directly to <code>upsd</code> over TCP port <code>3493</code> using Rust's standard library.
+        </p>
+        <div class="card-grid">
+          <div class="card">
+            <h3>No Subprocess Overhead</h3>
+            <p>Communicating directly over TCP loopback avoids spawning <code>upsc</code> processes on every scrape, eliminating fork overhead and CPU spikes.</p>
+          </div>
+          <div class="card">
+            <h3>Minimal Footprint</h3>
+            <p>Blocking stdlib sockets keep binary size under ~600 KiB and memory usage around 1 MB—ideal for Raspberry Pi Zero and edge nodes.</p>
+          </div>
+          <div class="card">
+            <h3>Built-in Stall Protection</h3>
+            <p>5-second connect, read, and write socket timeouts prevent hung queries from blocking Prometheus scrapes or OTLP pushes.</p>
+          </div>
+          <div class="card">
+            <h3>Power &amp; Cost Forecasting</h3>
+            <p>Computes active watts from load percentage and nominal real power, plus hourly, daily, and yearly electricity cost estimates.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="install">
+        <h2>Installation</h2>
+        <p class="section-lead">Install a prebuilt static binary, install via Cargo, or build from source.</p>
+
+        <h3>Option 1: Prebuilt Release Binaries (Recommended)</h3>
+        <p>Download the archive for your architecture from <a href="https://github.com/ehlerst/ups-exporter/releases" target="_blank" rel="noopener">GitHub Releases</a> (<code>x86_64</code>, <code>arm</code>, <code>armv7</code>, <code>aarch64</code> in <code>gnu</code> and <code>musl</code> variants):</p>
+        <div class="code-wrap">
+          <button class="copy-btn" type="button">Copy</button>
+          <pre><code>curl -LO https://github.com/ehlerst/ups-exporter/releases/latest/download/ups-exporter-x86_64-unknown-linux-musl.tar.gz
+tar xzf ups-exporter-x86_64-unknown-linux-musl.tar.gz
+sudo install -m 0755 ups-exporter /usr/local/bin/ups-exporter</code></pre>
+        </div>
+
+        <h3>Option 2: Build from Source</h3>
+        <div class="code-wrap">
+          <button class="copy-btn" type="button">Copy</button>
+          <pre><code>git clone https://github.com/ehlerst/ups-exporter.git
+cd ups-exporter
+make build
+sudo make install
+sudo make setup-service</code></pre>
+        </div>
+
+        <h3>Option 3: Cargo</h3>
+        <div class="code-wrap">
+          <button class="copy-btn" type="button">Copy</button>
+          <pre><code>cargo install ups-exporter</code></pre>
+        </div>
+      </section>
+
+      <section id="nut-setup">
+        <h2>NUT (<code>upsd</code>) Setup</h2>
+        <p class="section-lead"><code>ups-exporter</code> connects to a local or remote Network UPS Tools daemon on port <code>3493</code> (configurable via <code>NUT_ADDR</code>).</p>
+        <div class="code-wrap">
+          <button class="copy-btn" type="button">Copy</button>
+          <pre><code>sudo apt update &amp;&amp; sudo apt install -y nut
+
+# /etc/nut/ups.conf
+[cyberpower]
+    driver = usbhid-ups
+    port = auto
+    desc = "My USB UPS"
+
+# /etc/nut/nut.conf
+MODE=standalone
+
+sudo upsdrvctl start
+sudo systemctl restart nut-server nut-client</code></pre>
+        </div>
+      </section>
+
+      <section id="metrics">
+        <h2>Exported Metrics</h2>
+        <p class="section-lead">All metrics include the <code>ups</code> label (set via <code>-ups-label</code>, defaulting to <code>default</code>) and are exported to both Prometheus and OTLP.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Metric Name</th>
+                <th>Description</th>
+                <th>Label</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>ups_battery_charge_percent</code></td><td>UPS battery charge percentage</td><td><code>ups</code></td></tr>
+              <tr><td><code>ups_battery_runtime_seconds</code></td><td>Estimated remaining battery runtime in seconds</td><td><code>ups</code></td></tr>
+              <tr><td><code>ups_battery_voltage_volts</code></td><td>UPS battery voltage</td><td><code>ups</code></td></tr>
+              <tr><td><code>ups_input_voltage_volts</code></td><td>Input AC line voltage</td><td><code>ups</code></td></tr>
+              <tr><td><code>ups_output_voltage_volts</code></td><td>Output AC line voltage</td><td><code>ups</code></td></tr>
+              <tr><td><code>ups_load_percent</code></td><td>Current UPS load percentage</td><td><code>ups</code></td></tr>
+              <tr><td><code>ups_realpower_nominal_watts</code></td><td>Nominal real power rating of the UPS</td><td><code>ups</code></td></tr>
+              <tr><td><code>ups_power_active_watts</code></td><td>Calculated active power draw (<code>load / 100 * nominal</code>)</td><td><code>ups</code></td></tr>
+              <tr><td><code>ups_cost_hourly_USD</code></td><td>Estimated hourly electricity cost</td><td><code>ups</code></td></tr>
+              <tr><td><code>ups_cost_daily_USD</code></td><td>Estimated daily electricity cost</td><td><code>ups</code></td></tr>
+              <tr><td><code>ups_cost_yearly_USD</code></td><td>Estimated yearly electricity cost</td><td><code>ups</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="config">
+        <h2>CLI Flags &amp; Configuration</h2>
+        <p class="section-lead">Configure the systemd service in <code>/etc/default/ups-exporter</code> or pass flags directly.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Flag</th>
+                <th>Default</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>-prom-port &lt;port&gt;</code></td><td><code>9102</code></td><td>HTTP port for Prometheus <code>/metrics</code></td></tr>
+              <tr><td><code>-enable-prom &lt;true|false&gt;</code></td><td><code>true</code></td><td>Enable or disable the Prometheus HTTP server</td></tr>
+              <tr><td><code>-otlp-endpoint &lt;url&gt;</code></td><td><em>empty</em></td><td>OTLP HTTP receiver URL (e.g. <code>http://localhost:4318/v1/metrics</code>)</td></tr>
+              <tr><td><code>-ups-name &lt;name&gt;</code></td><td><code>cyberpower</code></td><td>UPS name defined in <code>/etc/nut/ups.conf</code></td></tr>
+              <tr><td><code>-ups-label &lt;label&gt;</code></td><td><code>default</code></td><td>Value for the <code>ups="..."</code> metric label</td></tr>
+              <tr><td><code>-kwh-rate &lt;rate&gt;</code></td><td><code>0.15</code></td><td>Electricity rate in USD per kWh for cost metrics</td></tr>
+              <tr><td><code>-interval &lt;secs&gt;</code></td><td><code>15</code></td><td>OTLP push interval in seconds</td></tr>
+              <tr><td><code>-debug</code></td><td><code>false</code></td><td>Enable verbose debug logging</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Prometheus Scrape Config</h3>
+        <div class="code-wrap">
+          <button class="copy-btn" type="button">Copy</button>
+          <pre><code>scrape_configs:
+  - job_name: 'ups-exporter'
+    static_configs:
+      - targets: ['localhost:9102']
+    scrape_interval: 15s</code></pre>
+        </div>
+      </section>
+
+      <section id="dashboard">
+        <h2>Grafana Dashboard</h2>
+        <p class="section-lead">
+          Import <a href="https://github.com/ehlerst/ups-exporter/blob/master/grafana/ups-exporter-dashboard.json" target="_blank" rel="noopener"><code>grafana/ups-exporter-dashboard.json</code></a>
+          into Grafana for instant battery, load, voltage, wattage, and cost panels.
+        </p>
+        <img
+          class="dashboard-img"
+          src="https://github.com/user-attachments/assets/907b7867-9250-4cee-8983-6a4a4c9ba21d"
+          alt="Grafana UPS monitoring dashboard powered by ups-exporter"
+          loading="lazy"
+        />
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>ups-exporter · Apache-2.0 License</span>
+      <span>
+        <a href="https://github.com/ehlerst/ups-exporter" target="_blank" rel="noopener">GitHub</a> ·
+        <a href="https://github.com/ehlerst/ups-exporter/releases" target="_blank" rel="noopener">Releases</a> ·
+        <a href="https://ehlerst.github.io/ups-exporter/sitemap.xml">Sitemap</a>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const code = btn.parentElement.querySelector('pre').innerText;
+        navigator.clipboard.writeText(code).then(() => {
+          const orig = btn.textContent;
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = orig; }, 1400);
+        });
+      });
+    });
+  </script>
+</body>
+</html>

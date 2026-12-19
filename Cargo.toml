@@ -6,6 +6,9 @@ rust-version = "1.100.1"
 license = "Apache-2.0"
 description = "Lightweight Prometheus exporter for UPS (NUT) metrics in Rust"
 repository = "https://github.com/ehlerst/ups-exporter"
+documentation = "https://ehlerst.github.io/ups-exporter/"
+keywords = ["ups", "nut", "prometheus", "opentelemetry", "exporter"]
+categories = ["command-line-utilities", "network-programming"]
 
 [dependencies]
 ureq = { version = "3.6.0", default-features = false, features = ["json"] }
