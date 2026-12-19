@@ -1,6 +1,6 @@
 {
   "id": null,
-  "uid": "ups-gamer-monitor",
+  "uid": "ups-exporter-monitor",
   "title": "UPS Power Observability",
   "tags": [
     "ups",

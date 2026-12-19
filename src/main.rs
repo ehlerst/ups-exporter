@@ -16,7 +16,7 @@ fn print_help() {
     println!("  -enable-prom <true|false> Enable/disable Prometheus endpoint (default: true)");
     println!("  -otlp-endpoint <url>    OTLP HTTP receiver endpoint (e.g. http://localhost:4318/v1/metrics)");
     println!("  -ups-name <name>        Name of the UPS to query via upsc (default: cyberpower)");
-    println!("  -ups-label <label>      Label name for the UPS device in metrics (default: gamer)");
+    println!("  -ups-label <label>      Label name for the UPS device in metrics (default: default)");
     println!("  -kwh-rate <rate>        USD electricity rate per kWh (default: 0.15)");
     println!("  -interval <secs>        OTLP metric push interval in seconds (default: 15)");
     println!("  -debug                  Enable verbose debug logging");
@@ -393,7 +393,7 @@ fn main() {
     let mut enable_prom = true;
     let mut otlp_endpoint = String::new();
     let mut ups_name = "cyberpower".to_string();
-    let mut ups_label = "gamer".to_string();
+    let mut ups_label = "default".to_string();
     let mut kwh_rate = 0.15;
     let mut interval = 15;
     let mut debug = false;
@@ -501,9 +501,9 @@ mod tests {
         metrics.insert("battery.charge".to_string(), "95.5".to_string());
         metrics.insert("battery.voltage".to_string(), "24.5".to_string());
 
-        let out = generate_prometheus_metrics(&metrics, "gamer", 0.15);
-        assert!(out.contains("ups_battery_charge_percent{ups=\"gamer\"} 95.5"));
-        assert!(out.contains("ups_battery_voltage_volts{ups=\"gamer\"} 24.5"));
+        let out = generate_prometheus_metrics(&metrics, "default", 0.15);
+        assert!(out.contains("ups_battery_charge_percent{ups=\"default\"} 95.5"));
+        assert!(out.contains("ups_battery_voltage_volts{ups=\"default\"} 24.5"));
     }
 
     #[test]
@@ -512,15 +512,15 @@ mod tests {
         metrics.insert("ups.load".to_string(), "10".to_string()); // 10% load
         metrics.insert("ups.realpower.nominal".to_string(), "1000".to_string()); // 1000W capacity
 
-        let out = generate_prometheus_metrics(&metrics, "gamer", 0.15);
+        let out = generate_prometheus_metrics(&metrics, "default", 0.15);
         // load * nominal = 0.10 * 1000 = 100W active power
-        assert!(out.contains("ups_power_active_watts{ups=\"gamer\"} 100"));
+        assert!(out.contains("ups_power_active_watts{ups=\"default\"} 100"));
         // 100W = 0.1 kW. Cost hourly = 0.1 * 0.15 = 0.015 USD
-        assert!(out.contains("ups_cost_hourly_USD{ups=\"gamer\"} 0.015"));
+        assert!(out.contains("ups_cost_hourly_USD{ups=\"default\"} 0.015"));
         // Cost daily = 0.015 * 24 = 0.36 USD
-        assert!(out.contains("ups_cost_daily_USD{ups=\"gamer\"} 0.36"));
+        assert!(out.contains("ups_cost_daily_USD{ups=\"default\"} 0.36"));
         // Cost yearly = 0.36 * 365 = 131.4 USD
-        assert!(out.contains("ups_cost_yearly_USD{ups=\"gamer\"} 131.4"));
+        assert!(out.contains("ups_cost_yearly_USD{ups=\"default\"} 131.4"));
     }
 
     #[test]
@@ -529,9 +529,9 @@ mod tests {
         metrics.insert("ups.load".to_string(), "0".to_string());
         metrics.insert("ups.realpower.nominal".to_string(), "800".to_string());
 
-        let out = generate_prometheus_metrics(&metrics, "gamer", 0.15);
-        assert!(out.contains("ups_power_active_watts{ups=\"gamer\"} 0"));
-        assert!(out.contains("ups_cost_hourly_USD{ups=\"gamer\"} 0"));
+        let out = generate_prometheus_metrics(&metrics, "default", 0.15);
+        assert!(out.contains("ups_power_active_watts{ups=\"default\"} 0"));
+        assert!(out.contains("ups_cost_hourly_USD{ups=\"default\"} 0"));
     }
 
     #[test]

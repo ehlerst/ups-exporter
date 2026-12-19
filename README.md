@@ -2,6 +2,8 @@
 
 A high-performance Prometheus and OpenTelemetry (OTLP) exporter for UPS (Uninterruptible Power Supply) devices, written in Rust. It queries UPS metrics by connecting directly to the local `upsd` daemon over TCP and exposes them via a Prometheus scraper endpoint and/or pushes them periodically to an OpenTelemetry collector.
 
+📖 **[Documentation](https://ehlerst.github.io/ups-exporter/)** | 📦 **[Releases](https://github.com/ehlerst/ups-exporter/releases)**
+
 ## Dashboard
 
 <img width="1573" height="811" alt="Screenshot_20260611_190923-1" src="https://github.com/user-attachments/assets/907b7867-9250-4cee-8983-6a4a4c9ba21d" />
@@ -114,7 +116,7 @@ To modify options such as the Prometheus port, the target UPS name, the kWh rate
 1. Edit `/etc/default/ups-exporter`:
 ```bash
 # /etc/default/ups-exporter
-UPS_EXPORTER_OPTS="-prom-port 9102 -ups-name cyberpower -ups-label gamer -kwh-rate 0.15 -otlp-endpoint http://localhost:4318/v1/metrics"
+UPS_EXPORTER_OPTS="-prom-port 9102 -ups-name cyberpower -ups-label default -kwh-rate 0.15 -otlp-endpoint http://localhost:4318/v1/metrics"
 ```
 
 2. Restart the service:
@@ -130,7 +132,7 @@ The following flags are available on the `ups-exporter` binary:
 - `-enable-prom <true|false>`: Enable/disable Prometheus scraper endpoint (default: `true`)
 - `-otlp-endpoint <url>`: OTLP HTTP receiver endpoint (e.g. `http://localhost:4318/v1/metrics`)
 - `-ups-name <name>`: Name of the UPS to query via upsc (default: `cyberpower`)
-- `-ups-label <label>`: Label name for the UPS device in metrics (default: `gamer`)
+- `-ups-label <label>`: Label name for the UPS device in metrics (default: `default`)
 - `-kwh-rate <rate>`: USD electricity rate per kWh (default: `0.15`)
 - `-interval <secs>`: OTLP metric push interval in seconds (default: `15`)
 - `-debug`: Enable verbose debug logging
