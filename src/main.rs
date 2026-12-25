@@ -7,6 +7,7 @@ use std::thread;
 use std::time::Duration;
 use std::net::TcpStream;
 
+#[optimize(size)]
 fn print_help() {
     println!("UPS Exporter {}", env!("CARGO_PKG_VERSION"));
     println!("Usage: ups-exporter [options]");
@@ -23,6 +24,7 @@ fn print_help() {
     println!("  -h, --help              Print this help menu");
 }
 
+#[optimize(speed)]
 fn get_ups_metrics(ups_name: &str) -> Result<HashMap<String, String>, Box<dyn std::error::Error + Send + Sync>> {
     let nut_addr = std::env::var("NUT_ADDR").unwrap_or_else(|_| "127.0.0.1:3493".to_string());
     let mut stream = TcpStream::connect_timeout(
@@ -70,12 +72,14 @@ fn get_ups_metrics(ups_name: &str) -> Result<HashMap<String, String>, Box<dyn st
     Ok(metrics)
 }
 
+#[optimize(size)]
 fn get_hostname() -> String {
     std::fs::read_to_string("/proc/sys/kernel/hostname")
         .map(|s| s.trim().to_string())
         .unwrap_or_else(|_| "pizero".to_string())
 }
 
+#[optimize(speed)]
 fn generate_prometheus_metrics(metrics: &HashMap<String, String>, ups_label: &str, kwh_rate: f64) -> String {
     let mut out = String::new();
     
@@ -295,6 +299,7 @@ fn push_otlp_metrics(
     }
 }
 
+#[optimize(size)]
 fn start_otlp_push_loop(
     otlp_endpoint: String,
     ups_name: String,
@@ -388,6 +393,7 @@ fn run_prometheus_server_blocking(
     }
 }
 
+#[optimize(size)]
 fn main() {
     let mut prom_port = 9102;
     let mut enable_prom = true;
